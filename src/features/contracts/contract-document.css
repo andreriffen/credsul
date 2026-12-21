@@ -1,0 +1,624 @@
+@page {
+  size: A4 portrait;
+  margin: 44mm 14mm 33mm;
+}
+
+@page :first {
+  margin: 0;
+}
+
+.contract-page {
+  aspect-ratio: 210 / 297;
+  background: #fff;
+  border: 1px solid #e8ebe9;
+  box-shadow: none;
+  color: #222;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(3px, 1.15cqw, 9px);
+  line-height: 1.22;
+  margin: 0 auto;
+  padding: 10% 6.7% 8%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-shadow: 0 0 0.18px currentColor;
+  width: 100%;
+}
+
+.document-capture {
+  width: 100%;
+}
+
+.contract-header {
+  align-items: flex-start;
+  border-bottom: 0;
+  color: #222;
+  display: flex;
+  justify-content: space-between;
+  min-height: 9cqw;
+  padding-bottom: 1cqw;
+}
+
+.contract-logo-image {
+  display: block;
+  height: auto;
+  max-width: 42mm;
+  width: 24cqw;
+}
+
+.contract-company-identity {
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(3px, 1cqw, 8px);
+  line-height: 1.3;
+  text-align: right;
+}
+
+.contract-company-identity strong {
+  font-size: 1.05em;
+}
+
+.contract-header-rule {
+  border-top: 0.5mm solid #00583f;
+  margin-bottom: 2.4cqw;
+}
+
+.contract-title {
+  color: #222;
+  font-size: clamp(4px, 1.45cqw, 11px);
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.2;
+  margin: 0 0 1.5cqw;
+  text-align: left;
+}
+
+.contract-section {
+  break-inside: avoid;
+  margin: 0 0 1cqw;
+  page-break-inside: avoid;
+}
+
+.contract-section-header {
+  align-items: center;
+  background: #00583f;
+  color: #fff;
+  display: flex;
+  font-size: clamp(3px, 1.2cqw, 8px);
+  font-weight: 700;
+  letter-spacing: 0.1px;
+  line-height: 1.15;
+  margin: 0 0 1.5cqw;
+  min-height: 4cqw;
+  padding: 0.95cqw 2cqw;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+.contract-table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  color: #222;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.contract-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.contract-table td {
+  border: 1px solid #ccc;
+  font-size: clamp(3px, 1.2cqw, 7px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  padding: 1.25cqw 1cqw;
+  text-align: left;
+  vertical-align: top;
+}
+
+.contract-table td strong {
+  display: block;
+  font-size: 0.97em;
+  font-weight: 700;
+  margin-bottom: 0.35cqw;
+}
+
+.contract-table td > div {
+  font-weight: 400;
+}
+
+.five-column-table td {
+  padding: 1.15cqw 0.8cqw;
+}
+
+.full-width-table td {
+  padding: 1.15cqw 1cqw;
+}
+
+.full-width-table td strong {
+  display: inline;
+}
+
+.contract-footer {
+  align-items: center;
+  border-top: 0.5mm solid #00583f;
+  color: #555;
+  display: flex;
+  font-size: clamp(2px, 0.8cqw, 6px);
+  justify-content: space-between;
+  line-height: 1.35;
+  margin-top: auto;
+  padding-top: 0.9cqw;
+}
+
+.footer-company {
+  display: block;
+  max-width: 54%;
+  white-space: nowrap;
+}
+
+.footer-logo-image {
+  display: block;
+  height: auto;
+  max-width: 24mm;
+  width: 13cqw;
+}
+
+.footer-generated {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.document-signature-area {
+  margin-top: auto;
+  padding-top: 10mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.document-signature-lines {
+  align-items: end;
+  column-gap: 12mm;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: center;
+}
+
+.document-signature-lines > div {
+  display: grid;
+  gap: 1.5mm;
+}
+
+.document-signature-lines span {
+  border-top: 0.3mm solid #222;
+  display: block;
+}
+
+.document-signature-lines strong {
+  font-size: clamp(5px, 0.95cqw, 7px);
+  line-height: 1.2;
+}
+
+.document-signature-date {
+  color: #666;
+  display: block;
+  font-size: clamp(5px, 0.8cqw, 6px);
+  margin-top: 2mm;
+  text-align: left;
+}
+
+.document-content {
+  margin: 0;
+  padding: 0;
+}
+
+.cover-page {
+  align-items: center;
+  position: relative;
+  text-align: center;
+}
+
+.cover-top-bands {
+  display: grid;
+  grid-template-rows: 2mm 1mm;
+  left: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.cover-top-bands span:first-child {
+  background: #00583f;
+}
+
+.cover-top-bands span:last-child {
+  background: #17243b;
+}
+
+.cover-brand {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  width: 100%;
+}
+
+.cover-logo {
+  display: block;
+  height: auto;
+  max-width: 75cqw;
+  width: 105mm;
+}
+
+.cover-footer {
+  border-top: 0.5mm solid #00583f;
+  flex: 0 0 auto;
+  height: 0;
+  width: 100%;
+}
+
+.services-list,
+.entry-declaration,
+.clause-content,
+.contract-opening,
+.signature-card,
+.service-evaluation {
+  background: #fff;
+  border: 1px solid #ccc;
+  padding: 3mm;
+}
+
+.services-list p {
+  line-height: 1.32;
+  margin: 0 0 1.2mm;
+}
+
+.services-list p:last-child {
+  margin-bottom: 0;
+}
+
+.entry-declaration {
+  margin-top: 2mm;
+}
+
+.entry-declaration p {
+  margin: 0 0 3mm;
+}
+
+.entry-declaration p:last-child {
+  margin-bottom: 0;
+}
+
+
+
+.clause-section {
+  break-inside: avoid;
+  margin-bottom: 2.5mm;
+  page-break-inside: avoid;
+}
+
+.clause-title {
+  border-bottom: 1px solid #ccc;
+  color: #111;
+  font-size: 8px;
+  line-height: 1.2;
+  margin: 0 0 1.5mm;
+  padding-bottom: 1mm;
+}
+
+.contract-opening {
+  margin-bottom: 3mm;
+}
+
+.clause-block {
+  line-height: 1.28;
+  margin: 0 0 2mm;
+  overflow-wrap: anywhere;
+}
+
+.clause-block:last-child {
+  margin-bottom: 0;
+}
+
+.clause-list-item {
+  margin-left: 4mm;
+}
+
+.clause-marker {
+  white-space: nowrap;
+}
+
+.signatures-title {
+  color: #111;
+  font-size: 9px;
+  margin: 0 0 3mm;
+}
+
+.signature-card {
+  margin-bottom: 3mm;
+}
+
+.signature-card h2 {
+  font-size: 8px;
+  margin: 0 0 3mm;
+}
+
+.signature-party {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 2mm;
+}
+
+.signature-party-client {
+  text-transform: uppercase;
+}
+
+.signature-field {
+  display: grid;
+  gap: 1mm;
+  margin-top: 2.5mm;
+}
+
+.signature-field label {
+  color: #666;
+  font-size: 6.5px;
+}
+
+.signature-field i {
+  border-bottom: 1px solid #aaa;
+  display: block;
+  height: 5mm;
+}
+
+.witness-grid {
+  display: grid;
+  gap: 8mm;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.witness-grid > div > strong {
+  font-size: 7px;
+}
+
+.service-evaluation header {
+  align-items: center;
+  background: #e5e5e5;
+  display: flex;
+  justify-content: space-between;
+  margin: -3mm -3mm 3mm;
+  padding: 2mm 3mm;
+}
+
+.service-evaluation p {
+  margin: 0 0 2.5mm;
+}
+
+.evaluation-lines {
+  display: grid;
+  gap: 5mm;
+  margin-top: 3mm;
+}
+
+.evaluation-lines span {
+  border-bottom: 1px solid #aaa;
+  display: block;
+  height: 4mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff;
+    margin: 0;
+    padding: 0;
+  }
+
+  .contract-page {
+    aspect-ratio: auto;
+    border: 0;
+    break-after: page;
+    box-shadow: none;
+    display: block;
+    font-size: 6.5pt;
+    margin: 0;
+    min-height: 220mm;
+    overflow: visible;
+    page-break-after: always;
+    padding: 0;
+    width: 100%;
+  }
+
+  .contract-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .contract-page.has-signature-lines {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .has-signature-lines .contract-footer {
+    margin-top: 3mm;
+  }
+
+  .document-signature-area {
+    padding-top: 10mm;
+  }
+
+  .document-signature-date {
+    font-size: 5.5pt;
+  }
+
+  .cover-page {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    min-height: 297mm;
+    overflow: visible;
+    text-align: center;
+  }
+
+  .cover-top-bands {
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  .cover-footer {
+    display: none;
+  }
+
+  .services-list,
+  .entry-declaration,
+  .clause-content,
+  .contract-opening,
+  .signature-card,
+  .service-evaluation {
+    padding: 3mm;
+  }
+
+  .services-list p {
+    font-size: 7pt;
+    line-height: 1.3;
+    margin-bottom: 1.3mm;
+  }
+
+  .entry-declaration {
+    margin-top: 2mm;
+  }
+
+  .entry-declaration p {
+    margin-bottom: 3mm;
+  }
+
+  .clause-section {
+    margin-bottom: 2.5mm;
+  }
+
+  .clause-title {
+    font-size: 8pt;
+    margin-bottom: 1.5mm;
+    padding-bottom: 1mm;
+  }
+
+  .clause-block {
+    font-size: 7.4pt;
+    line-height: 1.25;
+    margin-bottom: 2mm;
+  }
+
+  .clause-list-item {
+    margin-left: 4mm;
+  }
+
+  .signatures-title {
+    font-size: 9pt;
+    margin-bottom: 3mm;
+  }
+
+  .signature-card {
+    margin-bottom: 3mm;
+  }
+
+  .signature-card h2 {
+    font-size: 8pt;
+    margin-bottom: 3mm;
+  }
+
+  .signature-party {
+    font-size: 12pt;
+    font-weight: 700;
+    margin-bottom: 2mm;
+  }
+
+  .signature-field {
+    gap: 1mm;
+    margin-top: 2.5mm;
+  }
+
+  .signature-field label {
+    font-size: 6.5pt;
+  }
+
+  .signature-field i {
+    height: 5mm;
+  }
+
+  .witness-grid {
+    gap: 8mm;
+  }
+
+  .witness-grid > div > strong {
+    font-size: 7pt;
+  }
+
+  .service-evaluation header {
+    margin: -3mm -3mm 3mm;
+    padding: 2mm 3mm;
+  }
+
+  .service-evaluation p {
+    margin-bottom: 2.5mm;
+  }
+
+  .evaluation-lines {
+    gap: 5mm;
+    margin-top: 3mm;
+  }
+
+  .evaluation-lines span {
+    height: 4mm;
+  }
+
+  .screen-document-header,
+  .screen-document-footer {
+    display: none !important;
+  }
+
+  .contract-title {
+    font-size: 8.5pt;
+    margin-bottom: 3mm;
+  }
+
+  .contract-section {
+    margin-bottom: 2.2mm;
+  }
+
+  .contract-section-header {
+    font-size: 7.5pt;
+    margin-bottom: 1.4mm;
+    min-height: 7mm;
+    padding: 1.5mm 2.5mm;
+  }
+
+  .contract-table td {
+    font-size: 6.5pt;
+    line-height: 1.2;
+    padding: 1.6mm 1.5mm;
+  }
+
+  .five-column-table td {
+    padding: 1.5mm 1.1mm;
+  }
+
+  .full-width-table td {
+    padding: 1.5mm;
+  }
+
+  .contract-header-rule {
+    display: none;
+  }
+}

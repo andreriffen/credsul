@@ -1,0 +1,45 @@
+{
+  "name": "credsul",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Aplicação web da Credsul para preencher, pré-visualizar e exportar contratos imobiliários em PDF.",
+  "keywords": [
+    "credsul",
+    "contratos",
+    "imobiliario",
+    "pdf",
+    "react",
+    "vite",
+    "typescript",
+    "playwright"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently --kill-others --names WEB,PDF \"vite --host 127.0.0.1 --strictPort\" \"tsx watch --tsconfig tsconfig.server.json server/index.ts\"",
+    "build": "tsc -b && tsc --noEmit -p tsconfig.server.json && vite build",
+    "lint": "oxlint",
+    "test": "tsx --test tests/*.test.ts",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "html-to-image": "^2.0.1",
+    "pdf-lib": "^1.17.1",
+    "playwright": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "concurrently": "^10.1.0",
+    "oxlint": "^1.98.0",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
+  }
+}
