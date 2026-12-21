@@ -25,6 +25,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "cookie": "^1.0.2",
+    "dotenv": "^16.6.1",
     "html-to-image": "^2.0.1",
     "pdf-lib": "^1.17.1",
     "playwright": "^1.66.1",

@@ -2,13 +2,49 @@ import { useRef, useState } from 'react'
 import { companyProfile } from './domain/company'
 import type { OperationDraft } from './domain/operation'
 import { createInitialOperation } from './domain/operation-initial-state'
+import { LoginScreen } from './features/auth/LoginScreen'
+import type { AuthMode } from './features/auth/useAuthSession'
+import { useAuthSession } from './features/auth/useAuthSession'
 import { ContractPreview } from './features/contracts/ContractPreview'
 import { OperationForm } from './features/operations/OperationForm'
 import './App.css'
 import './features/contracts/contract-document.css'
 
 function App() {
+  const auth = useAuthSession()
+
+  if (auth.isChecking) {
+    return (
+      <main className="auth-loading" role="status">
+        Verificando acesso…
+      </main>
+    )
+  }
+
+  if (!auth.isAuthenticated) {
+    return (
+      <LoginScreen
+        authMode={auth.authMode}
+        error={auth.error}
+        isSubmitting={auth.isSubmitting}
+        onSubmit={auth.login}
+      />
+    )
+  }
+
+  return (
+    <ContractWorkspace authMode={auth.authMode} onLogout={auth.logout} />
+  )
+}
+
+interface ContractWorkspaceProps {
+  authMode: AuthMode
+  onLogout: () => Promise<void>
+}
+
+function ContractWorkspace({ authMode, onLogout }: ContractWorkspaceProps) {
   const [operation, setOperation] = useState(createInitialOperation)
+  const [logoutError, setLogoutError] = useState('')
   const operationFormRef = useRef<HTMLFormElement>(null)
 
   function updateOperation<K extends keyof OperationDraft>(
@@ -16,6 +52,16 @@ function App() {
     value: OperationDraft[K],
   ) {
     setOperation((current) => ({ ...current, [key]: value }))
+  }
+
+  async function handleLogout() {
+    setLogoutError('')
+    try {
+      await onLogout()
+    } catch (error) {
+      console.error('Failed to end the authentication session.', error)
+      setLogoutError('Não foi possível encerrar a sessão. Tente novamente.')
+    }
   }
 
   return (
@@ -33,13 +79,27 @@ function App() {
           />
         </a>
         <span className="topbar-label">GERADOR DE CONTRATOS</span>
-        <span className="environment-badge">
-          <span className="status-dot" />
-          Ambiente local
-        </span>
+        <div className="topbar-actions">
+          <span className="environment-badge">
+            <span className="status-dot" />
+            {authMode === 'demo' ? 'Demonstração pública' : 'Sessão protegida'}
+          </span>
+          <button
+            className="logout-button"
+            onClick={() => void handleLogout()}
+            type="button"
+          >
+            Sair
+          </button>
+        </div>
       </header>
 
       <main className="workspace">
+        {logoutError && (
+          <p className="auth-inline-error" role="alert">
+            {logoutError}
+          </p>
+        )}
         <div className="page-heading no-print">
           <div>
             <p className="eyebrow">OPERAÇÕES IMOBILIÁRIAS</p>

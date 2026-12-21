@@ -1,58 +1,56 @@
-# GitHub Pages e futura VPS Hostinger
+# Acesso e implantação
 
-## Diferença entre os ambientes
+## GitHub Pages e Hostinger
 
-GitHub Pages publica arquivos estáticos. Ele executa o frontend já compilado, mas não inicia o serviço Node.js de geração de PDF nem executa containers. A publicação serve para validar o formulário, a navegação, a identidade visual e a exportação PNG. O botão de PDF fica desativado nesse build.
+GitHub Pages publica arquivos estáticos e não executa Node.js. O workflow gera uma demonstração com a tela de login, senha `1234` e estado em `sessionStorage`; essa barreira é apenas visual, pois o código e a senha demonstrativa são públicos. O PDF é montado no próprio navegador, sem API, em páginas rasterizadas (não pesquisáveis/selecionáveis como texto). Não use dados reais.
 
-Uma VPS da Hostinger pode executar o serviço Node.js e, se desejado, containers Docker. A configuração Docker ainda não faz parte deste projeto. O serviço atual gera PDFs com Playwright/Chromium e `pdf-lib`, escuta somente em `127.0.0.1` e usa `PDF_SERVER_PORT`; portanto, ainda precisa de ajustes de rede antes de ser executado em container.
+Na hospedagem Node, a senha fica em configuração privada lida pelo servidor. O serviço atual usa `node:http`, gera PDFs com Playwright/Chromium e `pdf-lib`, e mantém sessões em memória. Não há banco, contas individuais ou Docker nesta etapa.
 
-## Matriz de parâmetros
+## Parâmetros
 
-| Grupo | Parâmetro | Exemplo | Situação e regra |
+| Grupo | Parâmetro | Exemplo | Regra |
 |---|---|---|---|
-| Build público | `VITE_BASE_PATH` | `/credsul-contract-generator/` | Caminho-base do frontend. O workflow do Pages obtém esse valor automaticamente; localmente, use `/`. Não contém segredo. |
-| Build público | `VITE_PDF_API_URL` | `/api/contracts/pdf` | Endereço público do serviço PDF. Vazio desativa PDF em builds de produção, como o Pages. Em desenvolvimento, o Vite usa o proxy local. Não contém segredo. |
-| Serviço local | `PDF_SERVER_PORT` | `4174` | Porta atual do serviço Node e destino do proxy de desenvolvimento. O padrão atual é `4174`; localmente pode ser sobrescrita no ambiente do processo. |
-| Runtime futuro | `NODE_ENV` | `production` | Convenção do Node para o runtime de produção; confirmar o uso e o comportamento antes de padronizar. |
-| Runtime futuro | `HOST` | `0.0.0.0` | Necessário para o serviço aceitar conexões vindas de outros containers/reverse proxy. Ainda não é configurável pelo servidor atual, que escuta em `127.0.0.1`. |
-| Segredo futuro | `SESSION_SECRET` | Gerado fora do repositório | Não aplicável hoje: a aplicação não tem sessão nem autenticação. Se isso for implementado, guardar somente no ambiente seguro do servidor. |
-| Segredo futuro | `APP_PASSWORD_HASH` | Hash gerado fora do repositório | Não aplicável hoje: não há login. Nunca inserir senha ou hash em `VITE_*`, HTML ou JavaScript público. |
-| Infraestrutura futura | `HEALTHCHECK_PATH` | `/api/health` | Endpoint existente para verificar o serviço PDF; configurar o healthcheck quando houver container. |
-| Infraestrutura futura | Política de reinício | `unless-stopped` | Configuração do Docker Compose, não variável da aplicação. Ainda não há Compose. |
-| Infraestrutura futura | Domínio e HTTPS | Configurados no proxy reverso | TLS e domínio pertencem à infraestrutura, não ao build do frontend. |
-| Persistência futura | Volumes | Nenhum no protótipo | A aplicação não persiste operações nem arquivos. Não adicionar volume até existir requisito de armazenamento. |
+| Build público | `VITE_BASE_PATH` | `/<repo>/` | Caminho-base do frontend. O workflow do Pages obtém o valor automaticamente. |
+| Build público | `VITE_AUTH_MODE` | `demo` ou `server` | `demo` somente no GitHub Pages; `server` usa os endpoints de autenticação Node. |
+| Build público | `VITE_DEMO_PASSWORD` | `1234` | Senha de demonstração visível no JavaScript publicado. Nunca é um segredo de produção. |
+| Build público | `VITE_PDF_API_URL` | `/api/contracts/pdf` | Vazio no Pages, que monta o PDF no navegador; na aplicação Node, usa a rota protegida do mesmo domínio. |
+| Segredo do servidor | `APP_PASSWORD` | Definido fora do repositório | Lido somente pelo processo Node a partir do `.env` ignorado pelo Git ou do ambiente privado da hospedagem. `1234` serve apenas para testes locais/demonstração; não reutilize essa senha na VPS, pois ela aparece no workflow público do Pages. |
+| Servidor | `APP_ALLOWED_ORIGINS` | `https://app.exemplo.com` | Origens exatas permitidas em produção, separadas por vírgula. Exige HTTPS. |
+| Servidor | `PDF_SERVER_PORT` | `4174` | Porta da API Node; o Vite encaminha `/api` para essa porta no desenvolvimento. |
+| Sessão | Duração/armazenamento | 90 dias, memória | Expiração fixa, sem renovação automática; reiniciar o serviço encerra as sessões. Não há persistência ou banco. |
+| Proteção | Limite de login | 5 falhas / 15 min / IP | Limite em memória; reinicia com o processo. |
+| Infraestrutura | HTTPS | Obrigatório para uso real | O cookie de produção é `HttpOnly`, `SameSite=Lax` e `Secure`. Não envie senha ou dados de contrato por HTTP. |
 
-`VITE_*` é incorporado ao JavaScript e fica visível a qualquer visitante. Somente configurações públicas, como uma URL de API, podem usar esse prefixo. Não há autenticação, banco de dados ou armazenamento persistente nesta versão.
+Qualquer `VITE_*` é incorporado ao JavaScript e visível a visitantes. Não coloque `APP_PASSWORD` ou outros segredos nesse prefixo. O arquivo `.env.example` contém apenas nomes e valores não secretos; configure a senha real localmente ou na hospedagem.
 
-## Configuração incluída
+Na VPS, a tela React também é entregue ao navegador e pode ser inspecionada; o bloqueio visual não oculta o código. A verificação de sessão no servidor protege a API de geração de PDF. Não trate isso como confidencialidade dos arquivos estáticos.
 
-- `.github/workflows/deploy-pages.yml` compila e publica `dist` ao enviar alterações para `main` ou iniciar o workflow manualmente.
-- O workflow calcula o caminho-base do repositório e omite o endpoint PDF.
-- `.env.example` documenta as duas variáveis públicas de build; copie-o para `.env.local` para uma configuração local. Não coloque segredos nesse arquivo.
-- Para publicar, habilite **Settings → Pages → Build and deployment → GitHub Actions** no repositório.
+## Publicação
 
-Trate a página como pública e use somente dados fictícios. Os dados preenchidos não são enviados a um backend nem salvos pelo aplicativo, mas o código e a página publicados podem ser acessados conforme a visibilidade e as configurações do repositório.
+- O workflow `.github/workflows/deploy-pages.yml` publica a demonstração em `main` e no acionamento manual.
+- Habilite **Settings → Pages → Build and deployment → GitHub Actions** no repositório.
+- Para desenvolvimento local, copie `.env.example` para `.env` e defina `APP_PASSWORD=1234` somente para testes.
+- Na hospedagem, defina `NODE_ENV=production`, uma `APP_PASSWORD` privada e diferente de `1234`, e `APP_ALLOWED_ORIGINS` com a origem HTTPS. A aplicação não guarda operações nem arquivos.
+- A faixa/plano Hostinger ainda não foi escolhido. Antes de contratar ou publicar, confirme suporte a processo Node persistente, Playwright/Chromium e HTTPS. O plano pode ser compartilhado; não presumir VPS dedicada, domínio, Nginx ou Docker.
 
-## Prompt para discutir a parametrização com o Copilot
+Mesmo com a senha fora do browser, uma senha compartilhada e limite de tentativas são uma barreira básica, não proteção adequada para contratos reais. O Pages público nunca protege dados. Não envie documentos preenchidos, dados pessoais ou segredos ao site de demonstração.
+
+## Prompt para revisar a configuração com o Copilot
 
 ```text
-Analise este projeto e revise a proposta de parâmetros em docs/deployment-parameters.md para uma futura implantação na VPS Hostinger.
+Revise docs/deployment-parameters.md e a autenticação implementada neste projeto. O frontend é React/Vite; o backend usa node:http, dotenv e cookies de sessão, sem banco. O modo demo do GitHub Pages é público e não oferece proteção real.
 
-Contexto: o frontend é React/Vite; o serviço Node gera PDF usando Playwright/Chromium e pdf-lib. GitHub Pages hospeda somente o frontend estático e não executa Node.js ou Docker. O workflow de Pages já está em .github/workflows/deploy-pages.yml.
+Procure inconsistências de configuração e explique os requisitos para hospedar o serviço Node com Playwright/Chromium e HTTPS em Hostinger. Não crie Dockerfile, Compose, banco ou cadastro de usuários sem aprovação.
 
-Proponha uma matriz simples separando variáveis públicas de build, variáveis privadas de runtime e configurações de infraestrutura. Identifique lacunas e explique quais ajustes o servidor precisa para funcionar em container. Não crie Dockerfile, Compose, autenticação, banco de dados ou persistência nesta etapa.
-
-Restrições: não alterar o texto jurídico, os marcadores variáveis autorizados, a ordem/quantidade de cláusulas ou páginas, nem adicionar campos ao formulário. Não colocar segredos em VITE_* ou no frontend. Entregue a proposta antes de qualquer implementação.
+Não altere o texto jurídico, marcadores autorizados, cláusulas, páginas ou campos do contrato. Nunca mova segredos para VITE_*, HTML ou JavaScript.
 ```
 
 ## Prompt para o assistente da Hostinger
 
 ```text
-Quero planejar a futura implantação deste aplicativo em uma VPS Hostinger. Ainda não gere arquivos de implantação.
+Estou avaliando o plano Hostinger de menor custo para publicar um gerador de contratos Credsul. Ainda não sei se será hospedagem compartilhada ou VPS, não tenho domínio definido e não quero gerar arquivos de implantação agora.
 
-O projeto tem um frontend React/Vite e um serviço Node.js que gera PDF com Playwright/Chromium e pdf-lib. O serviço atual usa PDF_SERVER_PORT (padrão 4174), responde em /api/health e /api/contracts/pdf, mas escuta em 127.0.0.1. O GitHub Pages será usado apenas para uma prévia estática; ele não executa backend ou containers.
+O projeto usa React/Vite, um serviço Node.js com node:http e geração de PDF por Playwright/Chromium e pdf-lib. A autenticação usa senha compartilhada configurada somente no servidor, cookies de sessão e nenhum banco de dados. A demonstração GitHub Pages é pública e não deve receber dados reais.
 
-Proponha uma arquitetura pequena para a VPS, incluindo roteamento HTTPS para o frontend/API, porta interna, healthcheck, política de reinício e dependências do Chromium. Diferencie parâmetros de build, runtime, infraestrutura e segredos. Não adicione banco de dados, autenticação, volumes persistentes ou serviços desnecessários. Nunca coloque segredos no frontend ou dentro da imagem. Liste os ajustes necessários e aguarde aprovação antes de gerar Dockerfile ou Compose.
+Informe quais planos Hostinger suportam processo Node persistente, Playwright/Chromium e HTTPS, e se é possível operar sem domínio. Separe limitações da hospedagem compartilhada e da VPS. Não proponha serviços ou infraestrutura desnecessários e aguarde aprovação antes de gerar configurações.
 ```
-
-Esta proposta é um ponto de partida para revisão, não uma afirmação de que o serviço já esteja pronto para produção ou containerização.

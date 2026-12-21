@@ -32,6 +32,14 @@
   width: 100%;
 }
 
+.pdf-export-capture {
+  left: -10000px;
+  position: fixed;
+  top: 0;
+  width: 210mm;
+  z-index: -1;
+}
+
 .contract-header {
   align-items: flex-start;
   border-bottom: 0;

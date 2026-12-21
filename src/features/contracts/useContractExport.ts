@@ -5,13 +5,16 @@ import type { OperationDraft } from '../../domain/operation'
 interface UseContractExportOptions {
   operation: OperationDraft
   pageRef: RefObject<HTMLDivElement | null>
+  exportDocumentRef: RefObject<HTMLDivElement | null>
   selectedPageIndex: number
   validateForm: () => boolean
 }
 
 const configuredPdfApiUrl = import.meta.env.VITE_PDF_API_URL?.trim() ?? ''
 const pdfApiUrl = configuredPdfApiUrl || '/api/contracts/pdf'
-const canExportPdf = import.meta.env.DEV || configuredPdfApiUrl.length > 0
+const usesBrowserPdf = import.meta.env.VITE_AUTH_MODE === 'demo'
+const canExportPdf =
+  import.meta.env.DEV || usesBrowserPdf || configuredPdfApiUrl.length > 0
 
 function downloadBlob(blob: Blob, filename: string) {
   const fileUrl = URL.createObjectURL(blob)
@@ -31,6 +34,7 @@ function safeFilename(value: string) {
 export function useContractExport({
   operation,
   pageRef,
+  exportDocumentRef,
   selectedPageIndex,
   validateForm,
 }: UseContractExportOptions) {
@@ -87,8 +91,64 @@ export function useContractExport({
     setExportError('')
 
     try {
+      if (usesBrowserPdf) {
+        const documentRoot = exportDocumentRef.current
+        if (!documentRoot) {
+          throw new Error('O documento completo ainda não está disponível.')
+        }
+
+        const pages = Array.from(
+          documentRoot.querySelectorAll<HTMLElement>('.contract-page'),
+        )
+        if (pages.length === 0) {
+          throw new Error('O documento não contém páginas para exportar.')
+        }
+
+        const [{ toBlob }, { PDFDocument }] = await Promise.all([
+          import('html-to-image'),
+          import('pdf-lib'),
+        ])
+        await document.fonts.ready
+
+        const pdfDocument = await PDFDocument.create()
+        for (const pageElement of pages) {
+          await Promise.all(
+            Array.from(pageElement.querySelectorAll('img')).map((image) =>
+              image.decode(),
+            ),
+          )
+
+          const imageBlob = await toBlob(pageElement, {
+            backgroundColor: '#ffffff',
+            pixelRatio: 3,
+          })
+          if (!imageBlob) {
+            throw new Error('Uma página não pôde ser renderizada.')
+          }
+
+          const image = await pdfDocument.embedPng(await imageBlob.arrayBuffer())
+          const pdfPage = pdfDocument.addPage([595.28, 841.89])
+          pdfPage.drawImage(image, {
+            x: 0,
+            y: 0,
+            width: 595.28,
+            height: 841.89,
+          })
+        }
+
+        const pdfBytes = await pdfDocument.save()
+        const pdfBuffer = new ArrayBuffer(pdfBytes.byteLength)
+        new Uint8Array(pdfBuffer).set(pdfBytes)
+        downloadBlob(
+          new Blob([pdfBuffer], { type: 'application/pdf' }),
+          `contrato-credsul-${safeFilename(operation.contractNumber)}.pdf`,
+        )
+        return
+      }
+
       const response = await fetch(pdfApiUrl, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(operation),
       })
@@ -115,7 +175,7 @@ export function useContractExport({
       setExportError(
         error instanceof Error
           ? error.message
-          : 'Não foi possível gerar o PDF. Verifique a conexão local.',
+          : 'Não foi possível gerar o PDF. Verifique a conexão com o serviço.',
       )
     } finally {
       setIsExportingPdf(false)

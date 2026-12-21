@@ -1,7 +1,10 @@
 import { useRef, useState } from 'react'
 import { formatLocalDateTime } from '../../domain/date-time'
 import type { OperationDraft } from '../../domain/operation'
-import { ContractPageRenderer } from './composition/ContractDocument'
+import {
+  ContractDocument,
+  ContractPageRenderer,
+} from './composition/ContractDocument'
 import { contractPages } from './composition/contract-definition'
 import { useContractExport } from './useContractExport'
 
@@ -10,8 +13,11 @@ interface ContractPreviewProps {
   validateForm: () => boolean
 }
 
+const usesBrowserPdf = import.meta.env.VITE_AUTH_MODE === 'demo'
+
 export function ContractPreview({ operation, validateForm }: ContractPreviewProps) {
   const pageRef = useRef<HTMLDivElement>(null)
+  const exportDocumentRef = useRef<HTMLDivElement>(null)
   const [selectedPageIndex, setSelectedPageIndex] = useState(1)
   const {
     downloadPdf,
@@ -23,6 +29,7 @@ export function ContractPreview({ operation, validateForm }: ContractPreviewProp
   } = useContractExport({
     operation,
     pageRef,
+    exportDocumentRef,
     selectedPageIndex,
     validateForm,
   })
@@ -122,6 +129,19 @@ export function ContractPreview({ operation, validateForm }: ContractPreviewProp
         />
       </div>
 
+      {usesBrowserPdf && (
+        <div
+          aria-hidden="true"
+          className="pdf-export-capture"
+          ref={exportDocumentRef}
+        >
+          <ContractDocument
+            generatedAt={generatedAt}
+            operation={operation}
+          />
+        </div>
+      )}
+
       {exportError && (
         <p className="export-error" role="alert">
           {exportError}
@@ -130,8 +150,10 @@ export function ContractPreview({ operation, validateForm }: ContractPreviewProp
       <p className="preview-caption">
         O PNG baixa a página selecionada.{' '}
         {canExportPdf
-          ? 'O PDF reúne o documento completo e calcula a paginação final.'
-          : 'A exportação PDF requer o serviço de geração do servidor e não está disponível nesta publicação estática.'}{' '}
+          ? usesBrowserPdf
+            ? 'O PDF é montado no navegador com todas as páginas do contrato.'
+            : 'O PDF reúne o documento completo e calcula a paginação final.'
+          : 'A exportação PDF requer um serviço de geração configurado.'}{' '}
         Os dados não são salvos no aplicativo.
       </p>
     </section>
